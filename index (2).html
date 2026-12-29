@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة تكلفة: التدريب الحضوري مقابل التدريب الإلكتروني</title>
+<meta name="description" content="حاسبة تفاعلية تقارن تكلفة تدريب حضوريا بتكلفة تدريب إلكتروني، بكل الافتراضات ظاهرة وقابلة للتعديل.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c4e'/%3E%3Cpath d='M9 21l4-9 3 5 2-3 4 7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#131a20; --muted:#5c6b78; --line:#dfe6ec; --bg:#f5f7f9; --card:#fff;
+    --brand:#0f5c4e; --brand-2:#12a37f; --warn:#8a5a00; --warn-bg:#fff8e6;
+    --bad:#b03024; --good:#0e7a55; --shadow:0 8px 24px rgba(16,32,44,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Arial",sans-serif;line-height:1.7;
+    -webkit-text-size-adjust:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 70px}
+  header h1{font-size:clamp(22px,3vw,32px);margin:6px 0 8px;line-height:1.35}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--brand)}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--brand-2)}
+  .lede{color:var(--muted);margin:0 0 20px;max-width:70ch;font-size:15px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+  @media (max-width:940px){ .layout{grid-template-columns:1fr} }
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .panel > h2{font-size:15px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .panel .body{padding:14px 16px 18px}
+
+  .presets{display:flex;gap:6px;flex-wrap:wrap}
+  .presets button{font:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:#f7fafc;color:var(--muted);cursor:pointer}
+  .presets button:hover{border-color:var(--brand-2);color:var(--brand)}
+  .presets button:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px}
+
+  fieldset{border:0;margin:0 0 6px;padding:0}
+  legend{font-size:12.5px;font-weight:700;color:var(--brand);padding:10px 0 4px;letter-spacing:.2px}
+  .field{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #eef2f5}
+  .field:last-child{border-bottom:0}
+  .field label{font-size:13.5px}
+  .field .unit{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+  .field input[type=number]{
+    font:inherit;font-size:14px;font-weight:700;text-align:center;padding:6px 8px;
+    border:1px solid var(--line);border-radius:9px;background:#fbfdfe;color:var(--ink);width:100%;
+  }
+  .field input[type=number]:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(18,163,127,.15)}
+  .field .note{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin:-2px 0 4px}
+  .subhead{font-size:12px;font-weight:700;color:var(--muted);margin:16px 0 2px;letter-spacing:.3px}
+
+  /* results */
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  @media (max-width:520px){ .big{grid-template-columns:1fr} }
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfdfe}
+  .kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .kpi .v{font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .kpi.save{background:#f0faf6;border-color:#bfe8d8}
+  .kpi.save .v{color:var(--good)}
+  .kpi.save.neg{background:#fdf0ee;border-color:#f2c9c2}
+  .kpi.save.neg .v{color:var(--bad)}
+
+  .bars{margin:6px 0 16px}
+  .bar-row{margin-bottom:10px}
+  .bar-row .lbl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+  .bar-row .lbl b{font-variant-numeric:tabular-nums}
+  .track{height:14px;border-radius:7px;background:#eef2f5;overflow:hidden}
+  .track span{display:block;height:100%;border-radius:7px;transition:width .35s ease}
+  .track.f2f span{background:linear-gradient(90deg,#b03024,#d1604f)}
+  .track.el span{background:linear-gradient(90deg,#0f5c4e,#12a37f)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 6px;border-bottom:1px solid #eef2f5;text-align:right;vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:700;background:#fafcfd}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0;background:#fafcfd}
+  .tbl-scroll{overflow-x:auto}
+
+  .basis{margin-top:16px;background:var(--warn-bg);border:1px solid #f0dfb0;border-radius:14px;padding:12px 14px}
+  .basis h3{margin:0 0 6px;font-size:13.5px;color:var(--warn)}
+  .basis p{margin:0 0 6px;font-size:12.5px;color:#5c4a1c}
+  .basis ul{margin:0;padding-inline-start:18px;font-size:12.5px;color:#5c4a1c}
+  .basis li{margin-bottom:3px}
+  .foot{margin-top:18px;font-size:12px;color:var(--muted)}
+  .printbtn{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--brand);cursor:pointer}
+  .printbtn:hover{border-color:var(--brand-2)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .panel{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span class="dot"></span> أداة قرار — ليست عرض أسعار</div>
+    <h1>التدريب الحضوري مقابل التدريب الإلكتروني: احسب الفرق بأرقامك أنت</h1>
+    <p class="lede">
+      كل رقم في هذه الصفحة قابل للتعديل، وكل افتراض مكتوب تحته من أين جاء.
+      الحاسبة لا تعرض «توفيرًا» قبل أن تعرض أساسه: البنود التي دخلت في الحساب، والبنود التي لم تدخل.
+      القيم الافتراضية أرقام عرض تقديرية للسوق المصري — استبدلها بأرقام شركتك.
+    </p>
+  </header>
+
+  <div class="layout">
+    <!-- INPUTS -->
+    <section class="panel no-print" aria-labelledby="inpTitle">
+      <h2 id="inpTitle">
+        <span>المدخلات والافتراضات</span>
+        <span class="presets">
+          <button type="button" data-preset="small">شركة صغيرة</button>
+          <button type="button" data-preset="mid">متوسطة</button>
+          <button type="button" data-preset="large">كبيرة</button>
+          <button type="button" data-preset="reset">استرجاع الافتراضي</button>
+        </span>
+      </h2>
+      <div class="body">
+        <fieldset>
+          <legend>١. حجم التدريب</legend>
+          <div class="field">
+            <label for="headcount">عدد المتدربين في السنة<span class="unit">إجمالي الأفراد، وليس عدد الدفعات</span></label>
+            <input id="headcount" type="number" min="1" step="1" value="120">
+          </div>
+          <div class="field">
+            <label for="hours">ساعات التدريب لكل متدرب<span class="unit">ساعة تدريب فعلية</span></label>
+            <input id="hours" type="number" min="0.5" step="0.5" value="8">
+          </div>
+          <div class="field">
+            <label for="repeats">كم مرة يتكرر البرنامج في السنة<span class="unit">مرة</span></label>
+            <input id="repeats" type="number" min="1" step="1" value="2">
+          </div>
+          <div class="field">
+            <label for="batch">حجم الدفعة في القاعة<span class="unit">متدرب / دفعة</span></label>
+            <input id="batch" type="number" min="1" step="1" value="20">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>٢. تكاليف التدريب الحضوري</legend>
+          <div class="field">
+            <label for="trainerRate">أجر ساعة المدرب<span class="unit">ج.م / ساعة</span></label>
+            <input id="trainerRate" type="number" min="0" step="10" value="400">
+          </div>
+          <div class="field">
+            <label for="prepFactor">ساعات تحضير لكل ساعة تدريب<span class="unit">مضاعف</span></label>
+            <input id="prepFactor" type="number" min="0" step="0.1" value="1.5">
+            <div class="note">المعتاد في التدريب المؤسسي من ١ إلى ٢ ساعة تحضير لكل ساعة تنفيذ. عدّلها بحسب واقعك.</div>
+          </div>
+          <div class="field">
+            <label for="roomDay">إيجار قاعة أو فندق<span class="unit">ج.م / يوم</span></label>
+            <input id="roomDay" type="number" min="0" step="100" value="3500">
+          </div>
+          <div class="field">
+            <label for="hoursPerDay">ساعات التدريب في يوم القاعة<span class="unit">ساعة / يوم</span></label>
+            <input id="hoursPerDay" type="number" min="1" step="1" value="6">
+          </div>
+          <div class="field">
+            <label for="travel">انتقال لكل متدرب في كل مرة<span class="unit">ج.م</span></label>
+            <input id="travel" type="number" min="0" step="10" value="150">
+          </div>
+          <div class="field">
+            <label for="materials">مواد مطبوعة لكل متدرب<span class="unit">ج.م</span></label>
+            <input id="materials" type="number" min="0" step="10" value="100">
+          </div>
+          <div class="field">
+            <label for="learnerCost">تكلفة ساعة عمل المتدرب<span class="unit">ج.م / ساعة</span></label>
+            <input id="learnerCost" type="number" min="0" step="5" value="60">
+            <div class="note">وقت المتدرب بعيدًا عن العمل. لو أردت حساب التكلفة المباشرة فقط، اجعلها صفرًا.</div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>٣. تكاليف التدريب الإلكتروني</legend>
+          <div class="field">
+            <label for="devHours">ساعات تطوير لكل ساعة محتوى<span class="unit">ساعة / ساعة</span></label>
+            <input id="devHours" type="number" min="1" step="1" value="30">
+            <div class="note">للمحتوى التفاعلي الجاهز للاستخدام المتكرر. المحتوى البسيط أقل، والمحاكاة أعلى.</div>
+          </div>
+          <div class="field">
+            <label for="devRate">أجر ساعة التطوير<span class="unit">ج.م / ساعة</span></label>
+            <input id="devRate" type="number" min="0" step="10" value="250">
+          </div>
+          <div class="field">
+            <label for="platform">منصة التعلم والاستضافة<span class="unit">ج.م / سنة</span></label>
+            <input id="platform" type="number" min="0" step="500" value="6000">
+          </div>
+          <div class="field">
+            <label for="timeFactor">وقت الإنجاز الإلكتروني نسبةً للقاعة<span class="unit">مضاعف</span></label>
+            <input id="timeFactor" type="number" min="0.1" step="0.05" value="0.8">
+            <div class="note">الافتراضي: المتدرب ينجز ٨٠٪ من زمن القاعة. لا تفترض توفيرًا في الوقت دون قياس — عدّل الرقم ليكون محافظًا.</div>
+          </div>
+          <div class="field">
+            <label for="facilHours">ساعات متابعة لكل دفعة<span class="unit">ساعة</span></label>
+            <input id="facilHours" type="number" min="0" step="0.5" value="3">
+          </div>
+          <div class="field">
+            <label for="refresh">تحديث المحتوى سنويًا من تكلفة التطوير<span class="unit">٪</span></label>
+            <input id="refresh" type="number" min="0" step="1" value="15">
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="panel" aria-labelledby="resTitle" aria-live="polite">
+      <h2 id="resTitle">
+        <span>النتيجة</span>
+        <button type="button" class="printbtn no-print" id="printBtn">طباعة / حفظ PDF</button>
+      </h2>
+      <div class="body">
+        <div class="big">
+          <div class="kpi save" id="kpiSave">
+            <div class="k">التوفير في السنة الأولى</div>
+            <div class="v" id="save1">—</div>
+            <div class="s" id="save1s">بعد خصم تكلفة التطوير كاملة</div>
+          </div>
+          <div class="kpi" id="kpiBreak">
+            <div class="k">نقطة التعادل</div>
+            <div class="v" id="breakEven">—</div>
+            <div class="s" id="breakEvens">متى تستعيد تكلفة التطوير</div>
+          </div>
+        </div>
+
+        <div class="bars" id="bars">
+          <div class="bar-row">
+            <div class="lbl"><span>حضوري — السنة الأولى</span><b id="f2fBarLbl">—</b></div>
+            <div class="track f2f"><span id="f2fBar" style="width:0%"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="lbl"><span>إلكتروني — السنة الأولى</span><b id="elBarLbl">—</b></div>
+            <div class="track el"><span id="elBar" style="width:0%"></span></div>
+          </div>
+        </div>
+
+        <div class="tbl-scroll">
+          <table id="tbl">
+            <caption class="sr">تفصيل التكلفة بالبنود</caption>
+            <thead>
+              <tr><th scope="col">البند</th><th scope="col">حضوري</th><th scope="col">إلكتروني</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+            <tfoot>
+              <tr><td>الإجمالي — السنة الأولى</td><td class="num" id="totF">—</td><td class="num" id="totE">—</td></tr>
+              <tr><td>الإجمالي — السنة الثانية وما بعدها</td><td class="num" id="totF2">—</td><td class="num" id="totE2">—</td></tr>
+              <tr><td>التكلفة لكل متدرب لكل ساعة إتمام</td><td class="num" id="unitF">—</td><td class="num" id="unitE">—</td></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="basis" id="basis">
+          <h3>على أي أساس حُسب هذا الرقم</h3>
+          <p id="basisLead">—</p>
+          <ul id="basisList"></ul>
+          <p style="margin-top:8px"><strong>غير مشمول في الحساب:</strong> <span id="excluded">—</span></p>
+        </div>
+
+        <p class="foot">
+          الأرقام تقديرية وتُحسب من المدخلات أعلاه فقط. هذه الأداة لا تُغني عن مراجعة مالية داخلية قبل الالتزام بأي ميزانية.
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULTS = {
+    headcount: 120, hours: 8, repeats: 2, batch: 20,
+    trainerRate: 400, prepFactor: 1.5, roomDay: 3500, hoursPerDay: 6, travel: 150, materials: 100, learnerCost: 60,
+    devHours: 30, devRate: 250, platform: 6000, timeFactor: 0.8, facilHours: 3, refresh: 15
+  };
+
+  var PRESETS = {
+    small: { headcount: 40, hours: 6, repeats: 1, batch: 15, roomDay: 2000, travel: 100, materials: 80, platform: 4000, trainerRate: 350 },
+    mid:   { headcount: 120, hours: 8, repeats: 2, batch: 20, roomDay: 3500, travel: 150, materials: 100, platform: 6000, trainerRate: 400 },
+    large: { headcount: 400, hours: 12, repeats: 4, batch: 25, roomDay: 6000, travel: 220, materials: 120, platform: 15000, trainerRate: 550, learnerCost: 90 }
+  };
+
+  var ids = Object.keys(DEFAULTS);
+  var el = {};
+  ids.forEach(function (k) { el[k] = document.getElementById(k); });
+
+  var fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  var fmt1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+  function money(n) { return fmt.format(Math.round(n)) + ' ج.م'; }
+  function num(n) { return fmt1.format(n); }
+  function pct(n) { return (Math.round(n * 10) / 10) + '٪'; }
+
+  function read() {
+    var v = {};
+    ids.forEach(function (k) {
+      var n = parseFloat(el[k].value);
+      v[k] = isFinite(n) ? n : DEFAULTS[k];
+      if (v[k] < 0) v[k] = 0;
+    });
+    if (v.batch < 1) v.batch = 1;
+    if (v.repeats < 1) v.repeats = 1;
+    if (v.hoursPerDay < 1) v.hoursPerDay = 1;
+    return v;
+  }
+
+  function compute(v) {
+    var sessions = Math.ceil(v.headcount / v.batch) * v.repeats;      // قاعة: دفعات × تكرار
+    var roomDays = sessions * Math.ceil(v.hours / v.hoursPerDay);
+    var trainerHoursF = sessions * v.hours * (1 + v.prepFactor);
+
+    var f2f = {
+      trainer: trainerHoursF * v.trainerRate,
+      room: roomDays * v.roomDay,
+      travel: v.headcount * v.repeats * v.travel,
+      materials: v.headcount * v.repeats * v.materials,
+      learner: v.headcount * v.repeats * v.hours * v.learnerCost
+    };
+    f2f.total = f2f.trainer + f2f.room + f2f.travel + f2f.materials + f2f.learner;
+
+    var devCost = v.hours * v.devHours * v.devRate;
+    var facilCost = sessions * v.facilHours * v.trainerRate;
+    var learnerTime = v.hours * v.timeFactor;
+    var el1 = {
+      dev: devCost,
+      platform: v.platform,
+      facil: facilCost,
+      learner: v.headcount * v.repeats * learnerTime * v.learnerCost
+    };
+    el1.total = el1.dev + el1.platform + el1.facil + el1.learner;
+
+    var el2 = {
+      dev: devCost * (v.refresh / 100),
+      platform: v.platform,
+      facil: facilCost,
+      learner: el1.learner
+    };
+    el2.total = el2.dev + el2.platform + el2.facil + el2.learner;
+
+    var recurringSaving = f2f.total - el2.total;
+    var save1 = f2f.total - el1.total;
+    var breakEven = recurringSaving > 0 ? (devCost - devCost * (v.refresh / 100)) / recurringSaving : Infinity;
+
+    var learnerHoursTotal = v.headcount * v.repeats * v.hours;
+    return {
+      sessions: sessions, roomDays: roomDays, trainerHoursF: trainerHoursF,
+      f2f: f2f, el1: el1, el2: el2, devCost: devCost, facilCost: facilCost,
+      learnerTime: learnerTime, save1: save1, recurringSaving: recurringSaving, breakEven: breakEven,
+      learnerHoursTotal: learnerHoursTotal,
+      unitF: f2f.total / learnerHoursTotal,
+      unitE: el1.total / (learnerHoursTotal * v.timeFactor)
+    };
+  }
+
+  function cell(n) { return n === 0 ? '<span style="color:#9aa8b3">—</span>' : money(n); }
+  function row(label, a, b) {
+    return '<tr><td>' + label + '</td><td class="num">' + cell(a) + '</td><td class="num">' + cell(b) + '</td></tr>';
+  }
+
+  function render() {
+    var v = read();
+    var r = compute(v);
+
+    // KPIs
+    var kpi = document.getElementById('kpiSave');
+    document.getElementById('save1').textContent = money(r.save1);
+    kpi.classList.toggle('neg', r.save1 < 0);
+    document.getElementById('save1s').textContent = r.save1 < 0
+      ? 'السنة الأولى أغلى من الحضوري لأن تكلفة التطوير تُدفع كاملة مرة واحدة'
+      : 'بعد خصم تكلفة التطوير كاملة';
+
+    var be = document.getElementById('breakEven');
+    if (!isFinite(r.breakEven)) {
+      be.textContent = 'لا تعادل';
+      document.getElementById('breakEvens').textContent = 'النسخة الإلكترونية لا توفّر سنويًا على هذه المدخلات';
+    } else if (r.breakEven <= 0) {
+      be.textContent = 'فورًا';
+      document.getElementById('breakEvens').textContent = 'التوفير السنوي يغطي التطوير من السنة الأولى';
+    } else if (r.breakEven < 1) {
+      var months = Math.max(1, Math.round(r.breakEven * 12));
+      be.textContent = months === 1 ? 'شهر واحد' : (months === 2 ? 'شهران' : months + ' أشهر');
+      document.getElementById('breakEvens').textContent = '≈ ' + num(r.breakEven) + ' سنة من بداية التشغيل بهذه الأرقام';
+    } else {
+      be.textContent = num(r.breakEven) + ' سنة';
+      document.getElementById('breakEvens').textContent = 'من بداية التشغيل بهذه الأرقام';
+    }
+
+    // bars
+    var max = Math.max(r.f2f.total, r.el1.total, 1);
+    document.getElementById('f2fBar').style.width = (r.f2f.total / max * 100) + '%';
+    document.getElementById('elBar').style.width = (r.el1.total / max * 100) + '%';
+    document.getElementById('f2fBarLbl').textContent = money(r.f2f.total);
+    document.getElementById('elBarLbl').textContent = money(r.el1.total);
+
+    // table
+    var t = '';
+    t += row('أجر المدرب (تنفيذ + تحضير)', r.f2f.trainer, r.el1.facil);
+    t += row('قاعة وإيجار', r.f2f.room, 0);
+    t += row('انتقالات المتدربين', r.f2f.travel, 0);
+    t += row('مواد مطبوعة', r.f2f.materials, 0);
+    t += row('وقت المتدرب بعيدًا عن العمل', r.f2f.learner, r.el1.learner);
+    t += row('تطوير المحتوى (مرة واحدة)', 0, r.el1.dev);
+    t += row('منصة واستضافة (سنوي)', 0, r.el1.platform);
+    document.getElementById('tbody').innerHTML = t;
+    document.getElementById('totF').textContent = money(r.f2f.total);
+    document.getElementById('totE').textContent = money(r.el1.total);
+    document.getElementById('totF2').textContent = money(r.f2f.total);
+    document.getElementById('totE2').textContent = money(r.el2.total);
+    document.getElementById('unitF').textContent = money(r.unitF);
+    document.getElementById('unitE').textContent = money(r.unitE);
+
+    // basis
+    document.getElementById('basisLead').textContent =
+      'التوفير المذكور أعلاه = ' + money(r.f2f.total) + ' (حضوري) − ' + money(r.el1.total) +
+      ' (إلكتروني، السنة الأولى). عدد الدفعات المحسوب: ' + r.sessions + ' دفعة × ' + num(v.hours) +
+      ' ساعة = ' + num(r.learnerHoursTotal) + ' ساعة تدريب إجمالية.';
+
+    var list = [
+      'أجر ساعة المدرب ' + money(v.trainerRate) + '، و' + num(v.prepFactor) + ' ساعة تحضير لكل ساعة تنفيذ.',
+      'يوم القاعة ' + money(v.roomDay) + '، و' + num(v.hoursPerDay) + ' ساعات تدريب في اليوم، أي ' + r.roomDays + ' يوم قاعة.',
+      'انتقال ' + money(v.travel) + ' ومواد ' + money(v.materials) + ' لكل متدرب في كل مرة، وتكرار ' + num(v.repeats) + ' مرة سنويًا.',
+      'وقت المتدرب محسوب بـ ' + money(v.learnerCost) + ' للساعة. في القاعة: ' + num(v.hours) + ' ساعة كاملة. في الإلكتروني: ' + num(r.learnerTime) + ' ساعة (' + num(v.timeFactor) + ' من زمن القاعة).',
+      'تطوير المحتوى: ' + num(v.hours) + ' ساعة محتوى × ' + num(v.devHours) + ' ساعة تطوير لكل ساعة × ' + money(v.devRate) + ' = ' + money(r.devCost) + ' تُدفع مرة واحدة.',
+      'تحديث سنوي ' + num(v.refresh) + '٪ من تكلفة التطوير، ومنصة ' + money(v.platform) + ' سنويًا، ومتابعة ' + num(v.facilHours) + ' ساعة لكل دفعة.'
+    ];
+    document.getElementById('basisList').innerHTML = list.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+
+    document.getElementById('excluded').textContent =
+      'تكلفة تصميم المنهج نفسها (وقت خبير المادة)، وأي رسوم ترخيص لأدوات التأليف، ووقت إدارة البرنامج، وتكلفة فقدان جودة التدريب لو كان الحضوري يعطي شيئًا لا يعطيه الإلكتروني. أضِفها يدويًا إن كانت ملموسة عندك.';
+  }
+
+  ids.forEach(function (k) {
+    el[k].addEventListener('input', render);
+    el[k].addEventListener('change', render);
+  });
+
+  document.querySelectorAll('.presets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.dataset.preset;
+      if (p === 'reset') {
+        ids.forEach(function (k) { el[k].value = DEFAULTS[k]; });
+      } else {
+        ids.forEach(function (k) { el[k].value = DEFAULTS[k]; });
+        Object.keys(PRESETS[p]).forEach(function (k) { if (el[k]) el[k].value = PRESETS[p][k]; });
+      }
+      render();
+    });
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  render();
+  window.__calc = { read: read, compute: compute, render: render };
+})();
+</script>
+</body>
+</html>
